@@ -1,102 +1,193 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+
+type Product = { id: number; name: string; price: number; brand: string };
+
+export default function Page() {
+  const [cart, setCart] = useState<Product[]>([]);
+  const [chat, setChat] = useState<string[]>([]);
+  const [input, setInput] = useState("");
+  const [contactForm, setContactForm] = useState({ name: "", email: "", message: "" });
+
+  const products: Product[] = [
+    { id: 1, name: "Zara Jacket", price: 120, brand: "Zara" },
+    { id: 2, name: "Nike Air Shoes", price: 250, brand: "Nike" },
+    { id: 3, name: "Apple iPhone 15", price: 1200, brand: "Apple" },
+    { id: 4, name: "Gucci Handbag", price: 800, brand: "Gucci" },
+  ];
+
+  const brands = ["Zara", "H&M", "Nike", "Adidas", "Apple", "Samsung", "Gucci", "Prada"];
+
+  const addToCart = (product: Product) => setCart([...cart, product]);
+
+  const handleSend = () => {
+    if (!input) return;
+    let reply = "🤖 Welcome to Sheeza Global Mall!";
+    if (input.toLowerCase().includes("offer")) reply = "🎉 Flat 30% OFF on Zara & Nike!";
+    if (input.toLowerCase().includes("time")) reply = "⏰ Mall Timings: 9:00 AM – 12 Midnight";
+    if (input.toLowerCase().includes("food")) reply = "🍔 Food Court: McDonald’s, KFC, Starbucks.";
+    setChat([...chat, "🧑 You: " + input, reply]);
+    setInput("");
+  };
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    alert(`Thanks ${contactForm.name}, we received your message!`);
+    setContactForm({ name: "", email: "", message: "" });
+  };
+
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-white text-gray-900">
+      {/* Header */}
+      <header className="bg-blue-800 text-white p-6 text-center">
+        <h1 className="text-5xl font-bold">🌍 Sheeza Global Mall</h1>
+        <p className="text-lg">International Shopping & Lifestyle Destination</p>
+      </header>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      {/* About Mall */}
+      <section className="p-6 text-center">
+        <h2 className="text-3xl font-semibold mb-3 text-blue-800">About Sheeza Mall</h2>
+        <p>
+          Sheeza Global Mall is an international shopping hub featuring luxury brands,
+          food courts, entertainment zones, and seasonal events worldwide. Open daily
+          from <strong>9 AM – 12 Midnight</strong>.
+        </p>
+      </section>
+
+      {/* Global Brands */}
+      <section className="p-6 bg-blue-100 rounded-xl mx-6 my-6 shadow">
+        <h2 className="text-3xl font-semibold mb-4 text-blue-800">🌐 Our Global Brands</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {brands.map((brand, i) => (
+            <div key={i} className="bg-white p-4 rounded shadow text-center font-semibold text-lg">
+              {brand}
+            </div>
+          ))}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+      </section>
+
+      {/* Products */}
+      <section className="p-6">
+        <h2 className="text-3xl font-semibold mb-4 text-blue-800">🛍️ Featured Products</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {products.map((p) => (
+            <div key={p.id} className="bg-white p-4 rounded shadow">
+              <h3 className="text-xl font-semibold text-blue-800">{p.name}</h3>
+              <p className="text-gray-600">Brand: {p.brand}</p>
+              <p className="font-bold">${p.price}</p>
+              <button
+                onClick={() => addToCart(p)}
+                className="mt-2 bg-blue-800 text-white px-4 py-2 rounded hover:bg-blue-700"
+              >
+                Add to Cart
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Shopping Cart */}
+      <section className="p-6 bg-blue-50 rounded-xl mx-6 my-6 shadow">
+        <h2 className="text-3xl font-semibold mb-3 text-blue-800">🛒 Your Cart</h2>
+        {cart.length === 0 ? (
+          <p>No items in cart.</p>
+        ) : (
+          <ul>
+            {cart.map((item, i) => (
+              <li key={i} className="flex justify-between border-b py-2">
+                <span>
+                  {item.name} ({item.brand})
+                </span>
+                <span>${item.price}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="font-bold mt-3 text-blue-800">Total: ${total}</p>
+        {cart.length > 0 && (
+          <button className="mt-3 bg-blue-800 text-white px-6 py-2 rounded hover:bg-blue-700">
+            Pay Now
+          </button>
+        )}
+      </section>
+
+      {/* Special Offers */}
+      <section className="p-6 text-center">
+        <h2 className="text-3xl font-semibold mb-2 text-blue-800">🎉 Special Offers & Events</h2>
+        <p>Black Friday, Summer Sale & Seasonal Discounts on top brands!</p>
+      </section>
+
+      {/* Food & Entertainment */}
+      <section className="p-6 bg-blue-50 rounded-xl mx-6 my-6 shadow text-center">
+        <h2 className="text-3xl font-semibold mb-2 text-blue-800">🍴 Food Court & Entertainment</h2>
+        <p>McDonald’s, KFC, Starbucks, Cinemas, Gaming Arcade, Kids Play Area.</p>
+      </section>
+
+      {/* Chatbot */}
+      <section className="p-6">
+        <h2 className="text-2xl font-semibold mb-3 text-blue-800">💬 Virtual Assistant</h2>
+        <div className="border rounded p-4 h-48 overflow-y-auto bg-white mb-2">
+          {chat.map((msg, i) => (
+            <p key={i}>{msg}</p>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            className="flex-1 border rounded p-2"
+            placeholder="Ask about offers, mall timings, or help..."
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
+          <button
+            onClick={handleSend}
+            className="bg-blue-800 text-white px-4 py-2 rounded hover:bg-blue-700"
+          >
+            Send
+          </button>
+        </div>
+      </section>
+
+      {/* Contact Form */}
+      <section className="p-6 bg-blue-50 rounded-xl mx-6 my-6 shadow">
+        <h2 className="text-3xl font-semibold mb-3 text-blue-800">📬 Contact Us</h2>
+        <form onSubmit={handleContactSubmit} className="space-y-3 max-w-md mx-auto">
+          <input
+            type="text"
+            placeholder="Name"
+            className="w-full p-2 rounded border"
+            value={contactForm.name}
+            onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
           />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
+          <input
+            type="email"
+            placeholder="Email"
+            className="w-full p-2 rounded border"
+            value={contactForm.email}
+            onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
           />
-          Go to nextjs.org →
-        </a>
+          <textarea
+            placeholder="Message"
+            className="w-full p-2 rounded border"
+            value={contactForm.message}
+            onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+          />
+          <button
+            type="submit"
+            className="bg-blue-800 text-white px-4 py-2 rounded hover:bg-blue-700"
+          >
+            Send Message
+          </button>
+        </form>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-blue-800 text-white text-center p-4 mt-6 space-y-2">
+        <p>© 2025 Sheeza Global Mall | Created by <strong>Sheeza</strong></p>
+        <p>Email: support@sheezamall.com | Phone: +92 300 1234567</p>
+        <p>Follow us on: Facebook | Instagram | Twitter</p>
       </footer>
     </div>
   );
